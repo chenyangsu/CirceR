@@ -44,5 +44,12 @@ cohortExpressionFromJson.circe_backend_python <- function(expressionJson) {
   # Validate with circe, but return an R list so Java-style access such as
   # `$conceptSets` keeps working for callers that inspect the expression.
   circe$cohort_expression_from_json(expressionJson)
-  return(RJSONIO::fromJSON(expressionJson))
+  expr <- RJSONIO::fromJSON(expressionJson)
+  nms <- names(expr)
+  if (is.list(expr) && !is.null(nms)) {
+    nz <- nzchar(nms)
+    nms[nz] <- paste0(tolower(substr(nms[nz], 1, 1)), substr(nms[nz], 2, nchar(nms[nz])))
+    names(expr) <- nms
+  }
+  return(expr)
 }

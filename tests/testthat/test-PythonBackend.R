@@ -62,3 +62,20 @@ test_that("Python backend generates cohort SQL", {
   sql <- buildCohortQuery(cohortExpressionFromJson(cohortJson), options)
   expect_true(nchar(sql) > 0)
 })
+
+test_that("Python backend exposes camelCase fields such as $conceptSets", {
+  skip_if_not_installed("reticulate")
+  skip_if_not(reticulate::py_module_available("circe"))
+  orig_backend <- Sys.getenv("CIRCER_BACKEND")
+  enablePythonBackend()
+  on.exit(Sys.setenv(CIRCER_BACKEND = orig_backend))
+
+  cohortJson <- paste(readLines("resources/simpleCohort.json"), collapse = "\n")
+  expr <- cohortExpressionFromJson(cohortJson)
+
+  expect_false(is.null(expr$conceptSets))
+  expect_equal(length(expr$conceptSets), 1)
+  expect_match(conceptSetListPrintFriendly(expr$conceptSets), "Some ConceptSet")
+  expect_match(conceptSetPrintFriendly(expr$conceptSets[[1]]), "Some ConceptSet")
+  expect_true(nchar(cohortPrintFriendly(expr)) > 0)
+})
